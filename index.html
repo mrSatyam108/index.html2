@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Diary Gift</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Dancing+Script:wght@700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            overflow: hidden;
+            font-family: 'Indie Flower', cursive;
+        }
+
+        .float span {
+            position: absolute;
+            bottom: -40px;
+            font-size: 26px;
+            animation: floatUp 10s linear infinite;
+        }
+
+        @keyframes floatUp {
+            to {
+                transform: translateY(-120vh);
+            }
+        }
+
+        /* FRONT CARD */
+        .card {
+            background: white;
+            width: 340px;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .3);
+            z-index: 2;
+        }
+
+        .front-photo {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            margin: 10px auto;
+            background: url('photo.jpeg') center/cover no-repeat;
+            border: 5px solid #ff4d6d;
+        }
+
+        .card h1 {
+            color: #ff4d6d;
+        }
+
+        .card button {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 25px;
+            background: #ff4d6d;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* 🎂 CAKE OVERLAY */
+        .cake-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9998;
+            color: white;
+            font-size: 22px;
+        }
+
+        .cake {
+            width: 140px;
+            height: 90px;
+            background: #ffb6c1;
+            border-radius: 10px 10px 20px 20px;
+            position: relative;
+        }
+
+        .cake:before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: #ff4d6d;
+            border-radius: 10px;
+        }
+
+        .candle {
+            width: 10px;
+            height: 35px;
+            background: white;
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: pointer;
+        }
+
+        .flame {
+            width: 14px;
+            height: 14px;
+            background: orange;
+            border-radius: 50%;
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: flicker .4s infinite alternate;
+        }
+
+        @keyframes flicker {
+            from {
+                transform: translateX(-50%) scale(1);
+            }
+
+            to {
+                transform: translateX(-50%) scale(1.2);
+            }
+        }
+
+        .flame.off {
+            display: none;
+        }
+
+        /* DIARY */
+        .diary-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, .75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .book-container {
+            width: 350px;
+            height: 480px;
+            perspective: 1500px;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .paper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-origin: left;
+            transition: transform .6s;
+        }
+
+        .paper.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .front,
+        .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 5px 15px 15px 5px;
+            background: #fdfbf7;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, .25);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+        }
+
+        #p1 .front {
+            background: #8e44ad;
+            color: white;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.3rem;
+        }
+
+        .photo-frame {
+            width: 85%;
+            height: 220px;
+            margin-top: 15px;
+            border: 8px solid white;
+            background: url('photo1.jpeg') center/cover no-repeat;
+            border-radius: 10px;
+        }
+
+        .lined {
+            background-image: linear-gradient(#ddd 1px, transparent 1px);
+            background-size: 100% 1.8rem;
+            align-items: flex-start;
+            padding-top: 60px;
+            text-align: left;
+            font-size: 15px;
+        }
+
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .controls button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="float">
+        <span style="left:10%">🎈</span>
+        <span style="left:30%">🎂</span>
+        <span style="left:50%">🎉</span>
+        <span style="left:70%">💖</span>
+    </div>
+
+    <div class="card">
+        <h1>Happy Birthday</h1>
+        <div class="front-photo"></div>
+        <h2>Kalpna Sharma</h2>
+        <p>🎂 10 February 🎂</p>
+        <button onclick="startSurprise()">Click for Surprise 📖</button>
+    </div>
+
+    <!-- 🎂 CAKE -->
+    <div class="cake-overlay" id="cakeBox">
+        <div class="cake">
+            <div class="candle" onclick="blowCandle()">
+                <div class="flame" id="flame"></div>
+            </div>
+        </div>
+        <p>Tap the candle to blow 🕯️</p>
+    </div>
+
+    <div class="diary-overlay" id="diary">
+        <button class="close-btn" onclick="closeDiary()">✖</button>
+
+        <div class="book-container">
+            <div class="book">
+
+                <div class="paper" id="p1">
+                    <div class="front">Happy Birthday kalpna ❤️<div class="photo-frame"></div>
+                    </div>
+                    <div class="back">🎂 10 February 🎂</div>
+                </div>
+                <div class="paper" id="p2">
+                    <div class="front lined">Happy Birthday my love ❤️🎂<br><br>You are the most precious gift of my
+                        life 🎁✨</div>
+                    <div class="back">💖</div>
+                </div>
+                <div class="paper" id="p3">
+                    <div class="front lined">Your smile 😊 is my favorite view,<br>your presence completes me 💕</div>
+                    <div class="back">🌸</div>
+                </div>
+                <div class="paper" id="p4">
+                    <div class="front lined">You are my happiness 😘,<br>my peace 🕊️ and my heart ❤️</div>
+                    <div class="back">💞</div>
+                </div>
+                <div class="paper" id="p5">
+                    <div class="front lined">I may not be perfect 😅,<br>i did not gave you that much time 💯</div>
+                    <div class="back">🌹</div>
+                </div>
+                <div class="paper" id="p6">
+                    <div class="front lined">iss birthday bs ek gift de do 🌟,<br>just be a doctor for me please ✨</div>
+                    <div class="back">🔥</div>
+                </div>
+                <div class="paper" id="p7">
+                    <div class="front lined">bhale hi doctor banne ke baad kisi aur se sadi kr lena 👫<br>but full fill
+                        your doctor dream ♾️</div>
+                    <div class="back">🤍</div>
+                </div>
+                <div class="paper" id="p8">
+                    <div class="front lined">May your life be bright 🌈<br>and your heart always happy 😊</div>
+                    <div class="back">🎉</div>
+                </div>
+                <div class="paper" id="p9">
+                    <div class="front lined">I want to celebrate every birthday 🎂<br>with you forever 💍</div>
+                    <div class="back">🥂</div>
+                </div>
+                <div class="paper" id="p10">
+                    <div class="front lined">your love one (or hate one )<br><br><b>Satyam</b><br><br>bs ek chhota sa
+                        gift mere traf se <br>and sorry for 6 feb ❤️</div>
+                    <div class="back">— Satyam —</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="controls">
+            <button onclick="prevPage()">Previous</button>
+            <button onclick="nextPage()">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let diary = document.getElementById("diary");
+        let cakeBox = document.getElementById("cakeBox");
+        let flame = document.getElementById("flame");
+        let papers = document.querySelectorAll(".paper");
+        let current = 0;
+        papers.forEach((p, i) => p.style.zIndex = papers.length - i);
+
+        function startSurprise() {
+            cakeBox.style.display = "flex";
+        }
+
+        function blowCandle() {
+            flame.classList.add("off");
+            setTimeout(() => {
+                cakeBox.style.display = "none";
+                diary.style.display = "flex";
+            }, 1000);
+        }
+
+        function closeDiary() {
+            diary.style.display = "none";
+            papers.forEach(p => p.classList.remove("flipped"));
+            current = 0;
+        }
+
+        function nextPage() {
+            if (current < papers.length) {
+                papers[current].classList.add("flipped");
+                if (current === papers.length - 1) confetti();
+                current++;
+            }
+        }
+
+        function prevPage() {
+            if (current > 0) {
+                current--;
+                papers[current].classList.remove("flipped");
+            }
+        }
+    </script>
+
+</body>
+
+</html>
